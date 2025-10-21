@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23788" systemVersion="24F74" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="JournalEntry" representedClassName="JournalEntry" syncable="YES" codeGenerationType="class">
+        <attribute name="content" optional="YES" attributeType="String"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="title" optional="YES" attributeType="String"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="prompt" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="JournalPrompt" inverseName="entries" inverseEntity="JournalPrompt"/>
+        <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="journalEntries" inverseEntity="User"/>
+    </entity>
+    <entity name="JournalPrompt" representedClassName="JournalPrompt" syncable="YES" codeGenerationType="class">
+        <attribute name="category" optional="YES" attributeType="String"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isActive" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="sortOrder" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="text" optional="YES" attributeType="String"/>
+        <relationship name="entries" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="JournalEntry" inverseName="prompt" inverseEntity="JournalEntry"/>
+    </entity>
+    <entity name="Message" representedClassName="Message" syncable="YES" codeGenerationType="class">
+        <attribute name="content" optional="YES" attributeType="String"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isFromUser" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="conversation" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TangleConversation" inverseName="messages" inverseEntity="TangleConversation"/>
+    </entity>
+    <entity name="Tangle" representedClassName="Tangle" syncable="YES" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="lastUpdated" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="conversations" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="TangleConversation" inverseName="tangle" inverseEntity="TangleConversation"/>
+        <relationship name="permissions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="TanglePermission" inverseName="tangle" inverseEntity="TanglePermission"/>
+        <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="tangle" inverseEntity="User"/>
+    </entity>
+    <entity name="TangleConversation" representedClassName="TangleConversation" syncable="YES" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isWithOwnTangle" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="lastUpdated" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="messages" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Message" inverseName="conversation" inverseEntity="Message"/>
+        <relationship name="tangle" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Tangle" inverseName="conversations" inverseEntity="Tangle"/>
+        <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="conversations" inverseEntity="User"/>
+    </entity>
+    <entity name="TanglePermission" representedClassName="TanglePermission" syncable="YES" codeGenerationType="class">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isActive" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <relationship name="grantedBy" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="permissionsGranted" inverseEntity="User"/>
+        <relationship name="grantedTo" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="permissions" inverseEntity="User"/>
+        <relationship name="tangle" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Tangle" inverseName="permissions" inverseEntity="Tangle"/>
+    </entity>
+    <entity name="User" representedClassName="User" syncable="YES" codeGenerationType="class">
+        <attribute name="appleID" optional="YES" attributeType="String"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" optional="YES" attributeType="String"/>
+        <attribute name="status" optional="YES" attributeType="String" defaultValueString="active"/>
+        <relationship name="conversations" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="TangleConversation" inverseName="user" inverseEntity="TangleConversation"/>
+        <relationship name="journalEntries" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="JournalEntry" inverseName="user" inverseEntity="JournalEntry"/>
+        <relationship name="permissions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="TanglePermission" inverseName="grantedTo" inverseEntity="TanglePermission"/>
+        <relationship name="permissionsGranted" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="TanglePermission" inverseName="grantedBy" inverseEntity="TanglePermission"/>
+        <relationship name="tangle" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="Tangle" inverseName="user" inverseEntity="Tangle"/>
+    </entity>
+</model>
